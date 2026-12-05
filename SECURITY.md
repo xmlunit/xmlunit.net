@@ -1,8 +1,16 @@
 # Security Policy
 
-XMLUnit's primary use case is running tests against code that creates or transforms XML. As such it expects to be used on trusted inputs in general.
-This means there will always be ways to enable insecure practices that - for example - enable XML External Entity (XXE) attacks. The defaults should be set up to prevent this,
-but there may be good reasons to disable the safety net for trusted inputs.
+## Security Model
+
+XMLUnit's primary use case is running tests against code that creates or transforms XML. As such it expects to be used
+on trusted inputs in general.
+
+This means there will always be ways to enable insecure practices that - for example - enable XML External Entity (XXE)
+attacks. The defaults should be set up to prevent this, but there may be good reasons to disable the safety net for
+trusted inputs.
+
+When using XMLUnit as an embedded library for different use cases you need to ensure it is not used to process untrusted
+inputs.
 
 ## Supported Versions
 
