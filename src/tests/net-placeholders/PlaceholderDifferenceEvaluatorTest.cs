@@ -524,5 +524,27 @@ namespace Org.XmlUnit.Placeholder {
 
             Assert.IsFalse(diff.HasDifferences());
         }
+
+        [Test]
+        public void HasIgnorePlaceholder_CustomDelimitersWithCaptureGroup_Equal() {
+            string control = "<elem1><elem11>${xmlunit.ignore}</elem11></elem1>";
+            string test = "<elem1><elem11>abc</elem11></elem1>";
+            var diff = DiffBuilder.Compare(control).WithTest(test)
+                .WithDifferenceEvaluator(new PlaceholderDifferenceEvaluator("(\\$\\{)", null).Evaluate)
+                .Build();
+
+            Assert.IsFalse(diff.HasDifferences());
+        }
+
+        [Test]
+        public void MatchesRegexPlaceholder_CustomArgsDelimitersWithCaptureGroup_Equal() {
+            string control = "<elem1><elem11>${xmlunit.matchesRegex([a-z]+)}</elem11></elem1>";
+            string test = "<elem1><elem11>abc</elem11></elem1>";
+            var diff = DiffBuilder.Compare(control).WithTest(test)
+                .WithDifferenceEvaluator(new PlaceholderDifferenceEvaluator(null, null, "(\\()", "(\\))", null).Evaluate)
+                .Build();
+
+            Assert.IsFalse(diff.HasDifferences());
+        }
     }
 }

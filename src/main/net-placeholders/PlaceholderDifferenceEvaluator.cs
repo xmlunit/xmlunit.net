@@ -79,6 +79,11 @@ namespace Org.XmlUnit.Placeholder {
         public static readonly string PLACEHOLDER_DEFAULT_ARGS_SEPARATOR_REGEX = Regex.Escape(",");
 
         private static readonly string PLACEHOLDER_PREFIX_REGEX = Regex.Escape("xmlunit.");
+
+        private const string PLACEHOLDER_CONTENT = "placeholderContent";
+        private const string PLACEHOLDER_KEYWORD = "placeholderKeyword";
+        private const string PLACEHOLDER_ARGS = "placeholderArgs";
+
         // IReadOnlyDictionary is .NET Framework 4.5
         private static readonly IDictionary<string, IPlaceholderHandler> KNOWN_HANDLERS;
         private static readonly string[] NO_ARGS = new string[0];
@@ -203,10 +208,10 @@ namespace Org.XmlUnit.Placeholder {
             }
 
             placeholderRegex = new Regex("(\\s*" + placeholderOpeningDelimiterRegex
-                + "\\s*" + PLACEHOLDER_PREFIX_REGEX + "(.+)" + "\\s*"
+                + "\\s*" + PLACEHOLDER_PREFIX_REGEX + "(?<" + PLACEHOLDER_CONTENT + ">.+)" + "\\s*"
                 + placeholderClosingDelimiterRegex + "\\s*)");
-            argsRegex = new Regex("((.*)\\s*" + placeholderArgsOpeningDelimiterRegex
-                + "(.+)"
+            argsRegex = new Regex("((?<" + PLACEHOLDER_KEYWORD + ">.*)\\s*" + placeholderArgsOpeningDelimiterRegex
+                + "(?<" +  PLACEHOLDER_ARGS + ">.+)"
                 + "\\s*" + placeholderArgsClosingDelimiterRegex + "\\s*)");
             argsSplitter = new Regex(placeholderArgsSeparatorRegex);
         }
@@ -364,13 +369,13 @@ namespace Org.XmlUnit.Placeholder {
             ComparisonResult outcome) {
             Match placeholderMatch = placeholderRegex.Match(controlText);
             if (placeholderMatch.Success) {
-                string content = placeholderMatch.Groups[2].Captures[0].Value.Trim();
+                string content = placeholderMatch.Groups[PLACEHOLDER_CONTENT].Captures[0].Value.Trim();
                 Match argsMatch = argsRegex.Match(content);
                 string keyword;
                 string[] args;
                 if (argsMatch.Success) {
-                    keyword = argsMatch.Groups[2].Captures[0].Value.Trim();
-                    args = argsSplitter.Split(argsMatch.Groups[3].Captures[0].Value);
+                    keyword = argsMatch.Groups[PLACEHOLDER_KEYWORD].Captures[0].Value.Trim();
+                    args = argsSplitter.Split(argsMatch.Groups[PLACEHOLDER_ARGS].Captures[0].Value);
                 } else {
                     keyword = content;
                     args = NO_ARGS;
