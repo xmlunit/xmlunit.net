@@ -114,6 +114,9 @@ namespace Org.XmlUnit.Placeholder
         }
 
         private bool CanParse(string pattern, string testText, CultureInfo culture) {
+            if (string.IsNullOrEmpty(testText)) {
+                return false;
+            }
             try {
                 var _ = DateTime.ParseExact(testText, pattern, culture);
                 return true;
