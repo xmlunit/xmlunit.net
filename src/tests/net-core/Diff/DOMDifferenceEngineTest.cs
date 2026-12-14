@@ -1054,6 +1054,46 @@ namespace Org.XmlUnit.Diff {
         }
 
         [Test]
+        public void XsiTypesWithTrailingColon() {
+            XmlDocument d1 =
+                DocumentForString("<foo xsi:type='p1:Foo'"
+                                  + " xmlns:p1='urn:xmlunit:test'"
+                                  + " xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance'"
+                                  + "/>");
+            XmlDocument d2 =
+                DocumentForString("<foo xsi:type='p1:Foo:'"
+                                  + " xmlns:p1='urn:xmlunit:test'"
+                                  + " xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance'"
+                                  + "/>");
+            DOMDifferenceEngine d = new DOMDifferenceEngine();
+            DiffExpecter ex = new DiffExpecter(ComparisonType.ATTR_VALUE);
+            d.DifferenceListener += ex.ComparisonPerformed;
+            d.ComparisonController = ComparisonControllers.StopWhenDifferent;
+            Assert.AreEqual(WrapAndStop(ComparisonResult.DIFFERENT),
+                            d.CompareNodes(d1, new XPathContext(),
+                                           d2, new XPathContext()));
+        }
+
+        [Test]
+        public void XsiTypeConsistingOfColonsOnly() {
+            XmlDocument d1 =
+                DocumentForString("<foo xsi:type='Foo'"
+                                  + " xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance'"
+                                  + "/>");
+            XmlDocument d2 =
+                DocumentForString("<foo xsi:type='::'"
+                                  + " xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance'"
+                                  + "/>");
+            DOMDifferenceEngine d = new DOMDifferenceEngine();
+            DiffExpecter ex = new DiffExpecter(ComparisonType.ATTR_VALUE);
+            d.DifferenceListener += ex.ComparisonPerformed;
+            d.ComparisonController = ComparisonControllers.StopWhenDifferent;
+            Assert.AreEqual(WrapAndStop(ComparisonResult.DIFFERENT),
+                            d.CompareNodes(d1, new XPathContext(),
+                                           d2, new XPathContext()));
+        }
+
+        [Test]
         public void XsiNil() {
             XmlDocument d1 =
                 DocumentForString("<foo xsi:nil='true'"
