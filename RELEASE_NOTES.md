@@ -1,5 +1,7 @@
 # Release Notes
 
+## XMLUnit.NET 2.11.4 - /not released, yet/
+
 ## XMLUnit.NET 2.11.3 - /Released 2026-12-19/
 
 * the .NET assemblies now contain embedded symbols and should be
