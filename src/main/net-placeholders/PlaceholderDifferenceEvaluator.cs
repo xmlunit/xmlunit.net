@@ -16,6 +16,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using System.Xml;
+using System.Xml.Schema;
 using System;
 
 using Org.XmlUnit;
@@ -128,6 +129,26 @@ namespace Org.XmlUnit.Placeholder {
             } catch (ReflectionTypeLoadException e) {
                 return e.Types.Where(t => t != null);
             }
+        }
+
+        /// <summary>
+        /// The attributes DOMDifferenceEngine counts in an
+        /// ELEMENT_NUM_ATTRIBUTES comparison - namespace declarations and
+        /// the three schema instance attributes are compared separately
+        /// and are not part of the count.
+        /// </summary>
+        private static bool CountedAttribute(XmlAttribute a) {
+            string ns = a.NamespaceURI;
+            if ("http://www.w3.org/2000/xmlns/" == ns) {
+                return false;
+            }
+            if (XmlSchema.InstanceNamespace != ns) {
+                return true;
+            }
+            string localName = a.LocalName;
+            return "schemaLocation" != localName
+                && "noNamespaceSchemaLocation" != localName
+                && "type" != localName;
         }
 
         private readonly Regex placeholderRegex;
@@ -339,15 +360,19 @@ namespace Org.XmlUnit.Placeholder {
             if (comparison.Type == ComparisonType.ELEMENT_NUM_ATTRIBUTES) {
                 return EvaluateAttributeListLengthConsideringPlaceholders(comparison, outcome);
             }
-            string controlAttrValue = Nodes.GetAttributes(comparison.ControlDetails.Target)
-                [(XmlQualifiedName) comparison.ControlDetails.Value];
+            XmlNode controlTarget = comparison.ControlDetails.Target;
+            // compareXsiType reports the attribute itself as the target,
+            // the remaining attributes are reported via their element
+            string controlAttrValue = controlTarget is XmlAttribute
+                ? ((XmlAttribute) controlTarget).Value
+                : Nodes.GetAttributes(comparison.ControlDetails.Target)[(XmlQualifiedName) comparison.ControlDetails.Value];
             return EvaluateConsideringPlaceholders(controlAttrValue, null, outcome);
         }
 
         private ComparisonResult EvaluateAttributeListLengthConsideringPlaceholders(Comparison comparison,
             ComparisonResult outcome) {
-            var controlAttrs = Nodes.GetAttributes(comparison.ControlDetails.Target);
-            var testAttrs = Nodes.GetAttributes(comparison.TestDetails.Target);
+            var controlAttrs = Nodes.GetAttributes(comparison.ControlDetails.Target, CountedAttribute);
+            var testAttrs = Nodes.GetAttributes(comparison.TestDetails.Target, CountedAttribute);
 
             int cAttrsMatched = 0;
             foreach (var cAttr in controlAttrs) {

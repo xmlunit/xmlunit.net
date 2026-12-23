@@ -13,6 +13,7 @@
 */
 
 using System;
+using System.Linq;
 using System.Xml;
 using NUnit.Framework;
 using Org.XmlUnit;
@@ -296,6 +297,57 @@ namespace Org.XmlUnit.Placeholder {
                 .Build();
 
             Assert.IsTrue(diff.HasDifferences());
+        }
+
+        [Test]
+        public void MissingAttributeWithNamespaceDeclarationOnTestElementOnly() {
+            string control = "<elem1 attr='${xmlunit.ignore}'/>";
+            string test = "<elem1 xmlns:p='urn:p'/>";
+            var diff = DiffBuilder.Compare(control).WithTest(test)
+                .WithDifferenceEvaluator(new PlaceholderDifferenceEvaluator().Evaluate)
+                .Build();
+
+            Assert.IsFalse(diff.HasDifferences());
+        }
+
+        [Test]
+        public void MissingAttributeWithSchemaInstanceAttributeOnTestElementOnly() {
+            string control = "<elem1 attr='${xmlunit.ignore}'/>";
+            string test = "<elem1 xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance'"
+                + " xsi:noNamespaceSchemaLocation='elem1.xsd'/>";
+            var diff = PlaceholderSupport
+                .WithPlaceholderSupportChainedAfter(DiffBuilder.Compare(control)
+                                                    .WithTest(test),
+                                                    DifferenceEvaluators.Default)
+                .CheckForSimilar()
+                .Build();
+
+            Assert.IsFalse(diff.HasDifferences());
+        }
+
+        [Test]
+        public void MissingXsiTypeWithoutPlaceholderIsReportedAsDifference() {
+            string control = "<elem1 xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' xsi:type='foo'/>";
+            string test = "<elem1 xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance'/>";
+            var diff = DiffBuilder.Compare(control).WithTest(test)
+                .WithDifferenceEvaluator(new PlaceholderDifferenceEvaluator().Evaluate)
+                .Build();
+
+            Assert.IsTrue(diff.HasDifferences());
+            Assert.AreEqual(diff.Differences.First().Comparison.Type,
+                            ComparisonType.ATTR_NAME_LOOKUP);
+        }
+
+        [Test]
+        public void HasIgnorePlaceholder_XsiType_Equal_MissingActualAttribute() {
+            string control = "<elem1 xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance'"
+                + " xsi:type='${xmlunit.ignore}'/>";
+            string test = "<elem1 xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance'/>";
+            var diff = DiffBuilder.Compare(control).WithTest(test)
+                .WithDifferenceEvaluator(new PlaceholderDifferenceEvaluator().Evaluate)
+                .Build();
+
+            Assert.IsFalse(diff.HasDifferences());
         }
 
         [Test]
