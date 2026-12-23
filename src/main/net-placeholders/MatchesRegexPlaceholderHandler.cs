@@ -21,6 +21,12 @@ namespace Org.XmlUnit.Placeholder {
     /// </summary>
     /// <remarks>
     ///   <para>
+    ///  The regular expression is an argument of the placeholder, so with
+    ///  the default delimiters it can't contain a comma or an opening
+    ///  parenthesis. See <see cref="PlaceholderDifferenceEvaluator"/> for how to
+    ///  choose other delimiters.
+    ///   </para>
+    ///   <para>
     /// since 2.8.0
     ///   </para>
     /// </remarks>

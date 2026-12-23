@@ -36,11 +36,27 @@ namespace Org.XmlUnit.Placeholder {
     /// (PlaceholderDifferenceEvaluatorTest).
     ///   </para>
     ///   <para>
-    /// Default delimiters for placeholder are ${ and }. To use custom
-    /// delimiters (in regular expression), create instance with the
-    /// PlaceholderDifferenceEvaluator(string
-    /// placeholderOpeningDelimiterRegex, string
-    /// placeholderClosingDelimiterRegex) constructor.
+    /// Default delimiters for placeholder are <c>${</c> and <c>}</c>.
+    /// Arguments to placeholders are by default enclosed
+    /// in <c>(</c> and <c>)</c> and separated by <c>,<7c> - whitespace
+    /// is significant, arguments are not quoted.
+    ///   </para>
+    ///   <para>
+    /// Because of that, an argument can't contain the separator, and
+    /// the argument list starts at the last opening delimiter of the
+    /// placeholder, so an argument can't contain <c>(</c> either. For
+    /// example, the regular expression in
+    /// <c>${xmlunit.matchesRegex(^x{3,4}$)}</c> is split at the comma
+    /// and the placeholder fails. If your arguments need these
+    /// characters, pick other delimiters with the
+    /// PlaceholderDifferenceEvaluator constructor taking five string
+    /// arguments, for example <c>::</c> for both argument delimiters
+    /// and <c>;</c> for the separator.
+    ///   </para>
+    ///   <para>
+    /// To use custom delimiters (in regular expression), create
+    /// instance with the PlaceholderDifferenceEvaluator constructors
+    /// taking string arguments..
     ///   </para>
     ///   <para>
     /// since 2.6.0
