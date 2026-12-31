@@ -339,10 +339,10 @@ namespace Org.XmlUnit.Diff {
             }
             INodeMatcher nm = new DefaultNodeMatcher(childSelector);
             return (control, test) => {
-                IEnumerable<XmlNode> controlChildren = engine.SelectNodes(xpath, control);
-                int expected = controlChildren.Count();
-                int matched = nm.Match(controlChildren, engine.SelectNodes(xpath, test)).Count();
-                return expected == matched;
+                List<XmlNode> controlChildren = engine.SelectNodes(xpath, control).ToList();
+                List<XmlNode> testChildren = engine.SelectNodes(xpath, test).ToList();
+                return controlChildren.Count == testChildren.Count
+                    && controlChildren.Count == nm.Match(controlChildren, engine.SelectNodes(xpath, test)).Count();
             };
         }
 
