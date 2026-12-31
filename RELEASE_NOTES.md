@@ -16,6 +16,10 @@
   placeholder was meant to suppress.
   based on PR [xmlunit/#369](https://github.com/xmlunit/xmlunit/pull/369) by [@uchiha-bug-hunter](https://github.com/uchiha-bug-hunter)
 
+* the `ByXpath` `ElementSelector` would accept matches when the XPath selected more elements of the test document than
+  of the control document.
+  based on PR [xmlunit/#378](https://github.com/xmlunit/xmlunit/pull/378) by [@xiex16070-jpg](https://github.com/xiex16070-jpg)
+
 ## XMLUnit.NET 2.11.3 - /Released 2026-12-19/
 
 * the .NET assemblies now contain embedded symbols and should be

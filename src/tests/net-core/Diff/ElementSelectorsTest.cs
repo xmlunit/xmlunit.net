@@ -417,6 +417,23 @@ namespace Org.XmlUnit.Diff {
         }
 
         [Test]
+        public void XpathRequiresAllSelectedChildrenOnBothSidesToMatch() {
+            XmlElement empty = doc.CreateElement(FOO);
+            XmlElement one = doc.CreateElement(FOO);
+            one.AppendChild(doc.CreateElement(BAR));
+            XmlElement two = doc.CreateElement(FOO);
+            two.AppendChild(doc.CreateElement(BAR));
+            two.AppendChild(doc.CreateElement(BAR));
+
+            ElementSelector selector = ElementSelectors.ByXPath("./bar", ElementSelectors.ByName);
+
+            Assert.IsFalse(selector(one, two));
+            Assert.IsFalse(selector(two, one));
+            Assert.IsFalse(selector(empty, one));
+            Assert.IsTrue(selector(empty, doc.CreateElement(FOO)));
+        }
+
+        [Test]
         public void ConditionalBuilder() {
             XmlElement control = doc.CreateElement(FOO);
             XmlElement test = doc.CreateElement(BAR);
